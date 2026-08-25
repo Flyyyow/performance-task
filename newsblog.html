@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXUS — Interactive Website</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+    --bg:#07070b;
+    --bg2:#0d0d15;
+    --card:rgba(255,255,255,.055);
+    --border:rgba(255,255,255,.11);
+    --text:#f4f4f8;
+    --muted:#8e8e9d;
+    --accent:#7c5cff;
+    --accent2:#00e5ff;
+    --danger:#ff477e;
+    --shadow:0 20px 80px rgba(0,0,0,.45);
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,system-ui,Arial,sans-serif;
+    overflow-x:hidden;
+    transition:.4s;
+}
+
+body.light{
+    --bg:#f4f4f8;
+    --bg2:#fff;
+    --card:rgba(255,255,255,.7);
+    --border:rgba(0,0,0,.1);
+    --text:#171720;
+    --muted:#656575;
+    --shadow:0 20px 60px rgba(0,0,0,.1);
+}
+
+button{
+    font:inherit;
+}
+
+a{
+    color:inherit;
+    text-decoration:none;
+}
+
+/* ==============================
+   CANVAS
+============================== */
+
+#particles{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:-3;
+    pointer-events:none;
+}
+
+.noise{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:-2;
+    opacity:.035;
+    background-image:url(
+        "data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"
+    );
+}
+
+/* ==============================
+   CURSOR
+============================== */
+
+.cursor{
+    position:fixed;
+    width:18px;
+    height:18px;
+    border:2px solid var(--accent2);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:9999;
+    transform:translate(-50%,-50%);
+    transition:
+        width .15s,
+        height .15s,
+        background .15s;
+}
+
+.cursor.big{
+    width:55px;
+    height:55px;
+    background:rgba(124,92,255,.12);
+}
+
+@media(max-width:700px){
+    .cursor{display:none}
+}
+
+/* ==============================
+   NAV
+============================== */
+
+nav{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 6%;
+    z-index:100;
+    background:rgba(7,7,11,.55);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border);
+}
+
+body.light nav{
+    background:rgba(244,244,248,.65);
+}
+
+.logo{
+    font-weight:900;
+    letter-spacing:3px;
+}
+
+.logo span{
+    color:var(--accent2);
+}
+
+.navlinks{
+    display:flex;
+    gap:28px;
+    list-style:none;
+}
+
+.navlinks a{
+    color:var(--muted);
+    font-size:13px;
+    transition:.2s;
+}
+
+.navlinks a:hover{
+    color:var(--text);
+}
+
+.navbuttons{
+    display:flex;
+    gap:8px;
+}
+
+.iconbtn{
+    width:38px;
+    height:38px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--text);
+    border-radius:12px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.iconbtn:hover{
+    transform:translateY(-2px);
+    border-color:var(--accent);
+}
+
+/* ==============================
+   HERO
+============================== */
+
+.hero{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:120px 7% 80px;
+    position:relative;
+}
+
+.hero-content{
+    max-width:1000px;
+}
+
+.eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 13px;
+    border:1px solid var(--border);
+    background:var(--card);
+    border-radius:100px;
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:28px;
+}
+
+.dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#00e58a;
+    box-shadow:0 0 15px #00e58a;
+}
+
+.hero h1{
+    font-size:clamp(55px,11vw,150px);
+    line-height:.83;
+    letter-spacing:-8px;
+    font-weight:950;
+}
+
+.gradient{
+    background:
+        linear-gradient(
+            100deg,
+            var(--accent),
+            var(--accent2),
+            var(--danger)
+        );
+    background-size:200% auto;
+    color:transparent;
+    background-clip:text;
+    -webkit-background-clip:text;
+    animation:gradient 5s linear infinite;
+}
+
+@keyframes gradient{
+    to{background-position:200% center}
+}
+
+.hero p{
+    max-width:650px;
+    margin:35px auto 0;
+    color:var(--muted);
+    line-height:1.8;
+    font-size:17px;
+}
+
+.hero-buttons{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    margin-top:32px;
+    flex-wrap:wrap;
+}
+
+.btn{
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--text);
+    padding:14px 22px;
+    border-radius:14px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.btn:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow);
+}
+
+.btn.primary{
+    border-color:transparent;
+    background:linear-gradient(
+        135deg,
+        var(--accent),
+        #5940e8
+    );
+}
+
+.scroll{
+    position:absolute;
+    bottom:25px;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:2px;
+    animation:bounce 1.5s infinite;
+}
+
+@keyframes bounce{
+    50%{transform:translateY(8px)}
+}
+
+/* ==============================
+   SECTIONS
+============================== */
+
+section{
+    padding:120px 7%;
+}
+
+.section-head{
+    max-width:750px;
+    margin-bottom:55px;
+}
+
+.section-head small{
+    color:var(--accent2);
+    font-weight:bold;
+    letter-spacing:3px;
+    font-size:11px;
+}
+
+.section-head h2{
+    font-size:clamp(38px,6vw,75px);
+    margin:12px 0;
+    letter-spacing:-3px;
+}
+
+.section-head p{
+    color:var(--muted);
+    line-height:1.8;
+}
+
+/* ==============================
+   REVEAL
+============================== */
+
+.reveal{
+    opacity:0;
+    transform:translateY(40px);
+    transition:1s cubic-bezier(.2,.8,.2,1);
+}
+
+.reveal.visible{
+    opacity:1;
+    transform:none;
+}
+
+/* ==============================
+   CARDS
+============================== */
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+}
+
+.card{
+    min-height:280px;
+    padding:28px;
+    border:1px solid var(--border);
+    border-radius:24px;
+    background:var(--card);
+    backdrop-filter:blur(12px);
+    position:relative;
+    overflow:hidden;
+    transition:.35s;
+    transform-style:preserve-3d;
+}
+
+.card:hover{
+    border-color:rgba(124,92,255,.6);
+    box-shadow:
+        0 20px 70px
+        rgba(124,92,255,.12);
+}
+
+.card-number{
+    color:var(--muted);
+    font-size:12px;
+}
+
+.card-icon{
+    font-size:45px;
+    margin:35px 0 20px;
+}
+
+.card h3{
+    font-size:24px;
+    margin-bottom:10px;
+}
+
+.card p{
+    color:var(--muted);
+    line-height:1.7;
+    font-size:14px;
+}
+
+.card::after{
+    content:"";
+    position:absolute;
+    width:100px;
+    height:100px;
+    background:var(--accent);
+    filter:blur(70px);
+    opacity:.15;
+    right:-30px;
+    bottom:-30px;
+}
+
+/* ==============================
+   STATS
+============================== */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+}
+
+.stat{
+    padding:35px 20px;
+    text-align:center;
+    border-right:1px solid var(--border);
+}
+
+.stat:last-child{
+    border-right:0;
+}
+
+.stat strong{
+    display:block;
+    font-size:42px;
+    color:var(--text);
+}
+
+.stat span{
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* ==============================
+   DRAG AREA
+============================== */
+
+.dragarea{
+    height:500px;
+    border:1px dashed var(--border);
+    border-radius:28px;
+    position:relative;
+    overflow:hidden;
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(124,92,255,.08),
+            transparent 60%
+        );
+}
+
+.draghint{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    color:var(--muted);
+    pointer-events:none;
+    text-align:center;
+}
+
+.dragcard{
+    width:170px;
+    padding:20px;
+    border:1px solid var(--border);
+    border-radius:20px;
+    background:rgba(20,20,30,.85);
+    position:absolute;
+    cursor:grab;
+    user-select:none;
+    box-shadow:var(--shadow);
+}
+
+body.light .dragcard{
+    background:white;
+}
+
+.dragcard:active{
+    cursor:grabbing;
+}
+
+.dragcard b{
+    display:block;
+    margin-bottom:8px;
+}
+
+.dragcard span{
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* ==============================
+   TERMINAL
+============================== */
+
+.terminal{
+    max-width:850px;
+    background:#08080c;
+    border:1px solid #292936;
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+}
+
+.terminal-top{
+    padding:13px 16px;
+    background:#111118;
+    display:flex;
+    gap:7px;
+}
+
+.circle{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#555;
+}
+
+.terminal-body{
+    padding:25px;
+    min-height:280px;
+    color:#8df7b4;
+    font-family:monospace;
+    line-height:1.8;
+    font-size:13px;
+}
+
+.prompt{
+    color:#7c5cff;
+}
+
+.cursorline{
+    display:inline-block;
+    width:8px;
+    height:15px;
+    background:#8df7b4;
+    animation:blink 1s infinite;
+}
+
+@keyframes blink{
+    50%{opacity:0}
+}
+
+/* ==============================
+   MINI GAME
+============================== */
+
+.gamebox{
+    max-width:800px;
+    margin:auto;
+    border:1px solid var(--border);
+    border-radius:25px;
+    background:var(--card);
+    padding:25px;
+}
+
+.game-top{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+    color:var(--muted);
+}
+
+#gameCanvas{
+    width:100%;
+    height:auto;
+    aspect-ratio:16/8;
+    background:#08080c;
+    border-radius:15px;
+    image-rendering:pixelated;
+    border:1px solid var(--border);
+}
+
+.game-help{
+    text-align:center;
+    margin-top:15px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* ==============================
+   MODAL
+============================== */
+
+.modal{
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,.7);
+    backdrop-filter:blur(10px);
+    opacity:0;
+    visibility:hidden;
+    transition:.25s;
+    padding:20px;
+}
+
+.modal.show{
+    opacity:1;
+    visibility:visible;
+}
+
+.modalbox{
+    width:min(600px,100%);
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:25px;
+    padding:35px;
+    transform:scale(.85);
+    transition:.3s;
+    box-shadow:var(--shadow);
+}
+
+.modal.show .modalbox{
+    transform:scale(1);
+}
+
+.modalbox h2{
+    margin-bottom:12px;
+}
+
+.modalbox p{
+    color:var(--muted);
+    line-height:1.8;
+}
+
+.close{
+    margin-top:25px;
+}
+
+/* ==============================
+   COMMAND PALETTE
+============================== */
+
+.command{
+    position:fixed;
+    inset:0;
+    z-index:2000;
+    background:rgba(0,0,0,.65);
+    backdrop-filter:blur(8px);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding-top:15vh;
+    opacity:0;
+    visibility:hidden;
+}
+
+.command.show{
+    opacity:1;
+    visibility:visible;
+}
+
+.commandbox{
+    width:min(650px,90%);
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+}
+
+.command input{
+    width:100%;
+    padding:20px;
+    background:transparent;
+    border:0;
+    border-bottom:1px solid var(--border);
+    color:var(--text);
+    outline:0;
+    font-size:16px;
+}
+
+.command-list button{
+    display:block;
+    width:100%;
+    padding:16px 20px;
+    background:none;
+    border:0;
+    color:var(--text);
+    text-align:left;
+    cursor:pointer;
+}
+
+.command-list button:hover{
+    background:var(--card);
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+footer{
+    padding:70px 7%;
+    border-top:1px solid var(--border);
+    color:var(--muted);
+    text-align:center;
+}
+
+footer b{
+    color:var(--text);
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media(max-width:850px){
+
+    .cards{
+        grid-template-columns:1fr;
+    }
+
+    .stats{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .stat:nth-child(2){
+        border-right:0;
+    }
+
+    .stat{
+        border-bottom:1px solid var(--border);
+    }
+
+    .navlinks{
+        display:none;
+    }
+
+    .hero h1{
+        letter-spacing:-5px;
+    }
+}
+
+@media(max-width:600px){
+
+    section{
+        padding:80px 5%;
+    }
+
+    .hero{
+        padding-left:5%;
+        padding-right:5%;
+    }
+
+    .hero h1{
+        font-size:58px;
+        letter-spacing:-4px;
+    }
+
+    .hero p{
+        font-size:15px;
+    }
+
+    .dragarea{
+        height:430px;
+    }
+
+    .stats{
+        grid-template-columns:1fr 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+<div class="noise"></div>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+
+    <div class="logo">
+        NEX<span>US</span>
+    </div>
+
+    <ul class="navlinks">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#experiment">Experiment</a></li>
+        <li><a href="#terminal">Terminal</a></li>
+        <li><a href="#game">Game</a></li>
+    </ul>
+
+    <div class="navbuttons">
+        <button class="iconbtn" onclick="toggleTheme()">☼</button>
+        <button class="iconbtn" onclick="openCommand()">⌘</button>
+    </div>
+
+</nav>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="hero-content reveal">
+
+        <div class="eyebrow">
+            <span class="dot"></span>
+            SYSTEM ONLINE
+        </div>
+
+        <h1>
+            MAKE<br>
+            <span class="gradient">SOMETHING.</span>
+        </h1>
+
+        <p>
+            This isn't a normal website.
+            Move things. Break things.
+            Discover things.
+            Try everything.
+        </p>
+
+        <div class="hero-buttons">
+
+            <button
+                class="btn primary"
+                onclick="scrollToId('features')">
+                EXPLORE →
+            </button>
+
+            <button
+                class="btn"
+                onclick="randomChaos()">
+                ✦ Surprise Me
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="scroll">
+        SCROLL TO EXPLORE ↓
+    </div>
+
+</section>
+
+
+<!-- STATS -->
+
+<section style="padding-top:0">
+
+    <div class="stats reveal">
+
+        <div class="stat">
+            <strong id="stat1">0</strong>
+            <span>INTERACTIONS</span>
+        </div>
+
+        <div class="stat">
+            <strong>24</strong>
+            <span>EXPERIMENTS</span>
+        </div>
+
+        <div class="stat">
+            <strong>∞</strong>
+            <span>POSSIBILITIES</span>
+        </div>
+
+        <div class="stat">
+            <strong id="clock">00:00</strong>
+            <span>SYSTEM TIME</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FEATURES -->
+
+<section id="features">
+
+    <div class="section-head reveal">
+
+        <small>01 / FEATURES</small>
+
+        <h2>
+            Everything
+            <span class="gradient">
+                moves.
+            </span>
+        </h2>
+
+        <p>
+            Hover over the cards. The entire interface
+            reacts to you.
+        </p>
+
+    </div>
+
+
+    <div class="cards">
+
+        <div class="card tilt reveal">
+            <span class="card-number">01</span>
+
+            <div class="card-icon">⚡</div>
+
+            <h3>Fast</h3>
+
+            <p>
+                No giant frameworks.
+                Just HTML, CSS and JavaScript
+                doing ridiculous things.
+            </p>
+        </div>
+
+
+        <div class="card tilt reveal">
+            <span class="card-number">02</span>
+
+            <div class="card-icon">◈</div>
+
+            <h3>Interactive</h3>
+
+            <p>
+                Every button, card and section
+                can react to what you're doing.
+            </p>
+        </div>
+
+
+        <div class="card tilt reveal">
+            <span class="card-number">03</span>
+
+            <div class="card-icon">∞</div>
+
+            <h3>Expandable</h3>
+
+            <p>
+                This is just the beginning.
+                You can turn this into a portfolio,
+                game, blog or anything else.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- DRAG -->
+
+<section id="experiment">
+
+    <div class="section-head reveal">
+
+        <small>02 / EXPERIMENT</small>
+
+        <h2>
+            Touch
+            <span class="gradient">everything.</span>
+        </h2>
+
+        <p>
+            Grab the cards and throw them around.
+        </p>
+
+    </div>
+
+
+    <div class="dragarea reveal">
+
+        <div class="draghint">
+            DRAG THE CARDS<br>
+            ↓
+        </div>
+
+
+        <div
+            class="dragcard"
+            style="left:8%;top:15%"
+            draggable="false">
+
+            <b>IDEA_01</b>
+            <span>
+                Start with an idea.
+            </span>
+
+        </div>
+
+
+        <div
+            class="dragcard"
+            style="left:40%;top:55%"
+            draggable="false">
+
+            <b>IDEA_02</b>
+            <span>
+                Make it interactive.
+            </span>
+
+        </div>
+
+
+        <div
+            class="dragcard"
+            style="left:70%;top:25%"
+            draggable="false">
+
+            <b>IDEA_03</b>
+            <span>
+                Break the rules.
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- TERMINAL -->
+
+<section id="terminal">
+
+    <div class="section-head reveal">
+
+        <small>03 / TERMINAL</small>
+
+        <h2>
+            Pretend
+            <span class="gradient">you're hacking.</span>
+        </h2>
+
+        <p>
+            Type commands into the terminal.
+            Try <b>help</b>.
+        </p>
+
+    </div>
+
+
+    <div class="terminal reveal">
+
+        <div class="terminal-top">
+            <span class="circle"></span>
+            <span class="circle"></span>
+            <span class="circle"></span>
+        </div>
+
+        <div
+            class="terminal-body"
+            id="terminalBody">
+
+            <div>
+                NEXUS TERMINAL v1.0
+            </div>
+
+            <div>
+                Type <b>help</b> for commands.
+            </div>
+
+            <br>
+
+            <div>
+                <span class="prompt">user@nexus:~$</span>
+                <input
+                    id="terminalInput"
+                    style="
+                    background:none;
+                    border:0;
+                    outline:0;
+                    color:#8df7b4;
+                    font-family:monospace;
+                    width:70%;
+                    "
+                    autocomplete="off"
+                    onkeydown="terminalCommand(event)"
+                >
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- GAME -->
+
+<section id="game">
+
+    <div class="section-head reveal">
+
+        <small>04 / MINI GAME</small>
+
+        <h2>
+            Catch
+            <span class="gradient">the orbs.</span>
+        </h2>
+
+        <p>
+            Move your mouse over the glowing orb.
+            Catch 10 before time runs out.
+        </p>
+
+    </div>
+
+
+    <div class="gamebox reveal">
+
+        <div class="game-top">
+
+            <span>
+                SCORE:
+                <b id="score">0</b>
+            </span>
+
+            <span>
+                TIME:
+                <b id="gameTime">20</b>
+            </span>
+
+            <button
+                class="btn"
+                style="padding:7px 12px"
+                onclick="startMiniGame()">
+                START
+            </button>
+
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="game-help">
+            Catch the orb with your mouse or finger.
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FINAL -->
+
+<section>
+
+    <div
+        class="section-head reveal"
+        style="max-width:900px">
+
+        <small>05 / FINAL MESSAGE</small>
+
+        <h2>
+            You made it
+            <span class="gradient">this far.</span>
+        </h2>
+
+        <p>
+            So here's your reward:
+            press the button.
+        </p>
+
+        <br>
+
+        <button
+            class="btn primary"
+            onclick="openModal(
+                'YOU FOUND IT',
+                'There was absolutely no reason for this button to exist. But you clicked it anyway. Respect.'
+            )">
+            DO NOT PRESS
+        </button>
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    Built with <b>HTML + CSS + JavaScript</b>.
+    <br><br>
+    One file. Zero libraries. Infinite possibilities.
+
+</footer>
+
+
+<!-- MODAL -->
+
+<div class="modal" id="modal">
+
+    <div class="modalbox">
+
+        <h2 id="modalTitle">
+            Hello
+        </h2>
+
+        <p id="modalText">
+            Message
+        </p>
+
+        <button
+            class="btn primary close"
+            onclick="closeModal()">
+            CLOSE
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- COMMAND PALETTE -->
+
+<div
+    class="command"
+    id="command">
+
+    <div class="commandbox">
+
+        <input
+            id="commandInput"
+            placeholder="Type a command..."
+            oninput="filterCommands()"
+            onkeydown="commandKey(event)"
+        >
+
+        <div
+            class="command-list"
+            id="commandList">
+
+            <button onclick="commandAction('features')">
+                → Go to Features
+            </button>
+
+            <button onclick="commandAction('experiment')">
+                → Open Experiment
+            </button>
+
+            <button onclick="commandAction('game')">
+                → Play Game
+            </button>
+
+            <button onclick="commandAction('theme')">
+                → Change Theme
+            </button>
+
+            <button onclick="randomChaos()">
+                → Activate Chaos
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   GLOBAL INTERACTION COUNTER
+========================================= */
+
+let interactions=0;
+
+function interaction(){
+
+    interactions++;
+
+    document.getElementById(
+        "stat1"
+    ).textContent=interactions;
+
+}
+
+
+/* =========================================
+   CURSOR
+========================================= */
+
+const cursor=
+    document.getElementById("cursor");
+
+let mouseX=0;
+let mouseY=0;
+let cursorX=0;
+let cursorY=0;
+
+document.addEventListener(
+    "mousemove",
+    e=>{
+
+        mouseX=e.clientX;
+        mouseY=e.clientY;
+
+    }
+);
+
+function cursorLoop(){
+
+    cursorX +=
+        (mouseX-cursorX)*.18;
+
+    cursorY +=
+        (mouseY-cursorY)*.18;
+
+    cursor.style.left=cursorX+"px";
+    cursor.style.top=cursorY+"px";
+
+    requestAnimationFrame(cursorLoop);
+}
+
+cursorLoop();
+
+
+document.querySelectorAll(
+    "button,a,.card,.dragcard"
+).forEach(el=>{
+
+    el.addEventListener(
+        "mouseenter",
+        ()=>cursor.classList.add("big")
+    );
+
+    el.addEventListener(
+        "mouseleave",
+        ()=>cursor.classList.remove("big")
+    );
+
+    el.addEventListener(
+        "click",
+        interaction
+    );
+
+});
+
+
+/* =========================================
+   PARTICLE BACKGROUND
+========================================= */
+
+const pc=
+    document.getElementById("particles");
+
+const pctx=
+    pc.getContext("2d");
+
+let particles=[];
+
+function resizeParticles(){
+
+    pc.width=innerWidth;
+    pc.height=innerHeight;
+
+}
+
+resizeParticles();
+
+window.addEventListener(
+    "resize",
+    resizeParticles
+);
+
+for(let i=0;i<80;i++){
+
+    particles.push({
+
+        x:Math.random()*innerWidth,
+        y:Math.random()*innerHeight,
+
+        vx:(Math.random()-.5)*.3,
+        vy:(Math.random()-.5)*.3,
+
+        size:Math.random()*2+1
+
+    });
+
+}
+
+function particleLoop(){
+
+    pctx.clearRect(
+        0,0,
+        pc.width,
+        pc.height
+    );
+
+    particles.forEach(p=>{
+
+        p.x+=p.vx;
+        p.y+=p.vy;
+
+        if(p.x<0)p.x=pc.width;
+        if(p.x>pc.width)p.x=0;
+        if(p.y<0)p.y=pc.height;
+        if(p.y>pc.height)p.y=0;
+
+        pctx.fillStyle=
+            "rgba(124,92,255,.5)";
+
+        pctx.fillRect(
+            p.x,
+            p.y,
+            p.size,
+            p.size
+        );
+
+    });
+
+    requestAnimationFrame(particleLoop);
+
+}
+
+particleLoop();
+
+
+/* =========================================
+   SCROLL REVEAL
+========================================= */
+
+const observer=
+    new IntersectionObserver(
+        entries=>{
+
+            entries.forEach(entry=>{
+
+                if(entry.isIntersecting){
+
+                    entry.target
+                        .classList
+                        .add("visible");
+
+                }
+
+            });
+
+        },
+        {threshold:.12}
+    );
+
+document.querySelectorAll(
+    ".reveal"
+).forEach(el=>observer.observe(el));
+
+
+/* =========================================
+   CARD 3D TILT
+========================================= */
+
+document.querySelectorAll(
+    ".tilt"
+).forEach(card=>{
+
+    card.addEventListener(
+        "mousemove",
+        e=>{
+
+            const rect=
+                card.getBoundingClientRect();
+
+            const x=
+                e.clientX-rect.left;
+
+            const y=
+                e.clientY-rect.top;
+
+            const rotateY=
+                ((x/rect.width)-.5)*10;
+
+            const rotateX=
+                ((y/rect.height)-.5)*-10;
+
+            card.style.transform=
+                `perspective(800px)
+                 rotateX(${rotateX}deg)
+                 rotateY(${rotateY}deg)
+                 translateY(-5px)`;
+
+        }
+    );
+
+    card.addEventListener(
+        "mouseleave",
+        ()=>{
+
+            card.style.transform="";
+
+        }
+    );
+
+});
+
+
+/* =========================================
+   DRAG CARDS
+========================================= */
+
+let dragging=null;
+let dragOffsetX=0;
+let dragOffsetY=0;
+
+document.querySelectorAll(
+    ".dragcard"
+).forEach(card=>{
+
+    card.addEventListener(
+        "pointerdown",
+        e=>{
+
+            dragging=card;
+
+            const rect=
+                card.getBoundingClientRect();
+
+            dragOffsetX=
+                e.clientX-rect.left;
+
+            dragOffsetY=
+                e.clientY-rect.top;
+
+            card.setPointerCapture(
+                e.pointerId
+            );
+
+            interaction();
+
+        }
+    );
+
+    card.addEventListener(
+        "pointermove",
+        e=>{
+
+            if(!dragging)return;
+
+            const area=
+                card.parentElement
+                    .getBoundingClientRect();
+
+            let x=
+                e.clientX-
+                area.left-
+                dragOffsetX;
+
+            let y=
+                e.clientY-
+                area.top-
+                dragOffsetY;
+
+            x=Math.max(
+                0,
+                Math.min(
+                    area.width-card.offsetWidth,
+                    x
+                )
+            );
+
+            y=Math.max(
+                0,
+                Math.min(
+                    area.height-card.offsetHeight,
+                    y
+                )
+            );
+
+            card.style.left=x+"px";
+            card.style.top=y+"px";
+
+        }
+    );
+
+    card.addEventListener(
+        "pointerup",
+        ()=>dragging=null
+    );
+
+});
+
+
+/* =========================================
+   THEME
+========================================= */
+
+function toggleTheme(){
+
+    document.body.classList.toggle("light");
+
+    interaction();
+
+}
+
+
+/* =========================================
+   SCROLL
+========================================= */
+
+function scrollToId(id){
+
+    document.getElementById(id)
+        .scrollIntoView({
+            behavior:"smooth"
+        });
+
+}
+
+
+/* =========================================
+   CLOCK
+========================================= */
+
+function updateClock(){
+
+    const now=new Date();
+
+    document.getElementById(
+        "clock"
+    ).textContent=
+        now.toLocaleTimeString(
+            [],
+            {
+                hour:"2-digit",
+                minute:"2-digit"
+            }
+        );
+
+}
+
+setInterval(updateClock,1000);
+
+updateClock();
+
+
+/* =========================================
+   TERMINAL
+========================================= */
+
+function terminalCommand(e){
+
+    if(e.key!=="Enter")return;
+
+    const input=e.target;
+
+    const command=
+        input.value
+            .trim()
+            .toLowerCase();
+
+    input.value="";
+
+    const body=
+        document.getElementById(
+            "terminalBody"
+        );
+
+    const line=
+        document.createElement("div");
+
+    line.innerHTML=
+        `<span class="prompt">
+        user@nexus:~$
+        </span> ${command}`;
+
+    body.insertBefore(
+        line,
+        body.lastElementChild
+    );
+
+    const response=
+        document.createElement("div");
+
+    const commands={
+
+        help:
+            "Commands: help, about, clear, matrix, secret, game",
+
+        about:
+            "NEXUS is an experimental interactive website.",
+
+        secret:
+            "You found the secret terminal command 👀",
+
+        game:
+            "Scroll to the mini game.",
+
+        matrix:
+            "01001110 01000101 01011000 01010101 01010011",
+
+        clear:
+            "CLEAR"
+
+    };
+
+    if(command==="clear"){
+
+        body.innerHTML=
+            `<div>
+            Terminal cleared.
+            </div><br>`;
+
+    }else{
+
+        response.textContent=
+            commands[command] ||
+            "Command not found. Try help.";
+
+        body.insertBefore(
+            response,
+            body.lastElementChild
+        );
+
+    }
+
+    body.scrollTop=
+        body.scrollHeight;
+
+}
+
+
+/* =========================================
+   COMMAND PALETTE
+========================================= */
+
+function openCommand(){
+
+    document.getElementById(
+        "command"
+    ).classList.add("show");
+
+    document.getElementById(
+        "commandInput"
+    ).focus();
+
+}
+
+function closeCommand(){
+
+    document.getElementById(
+        "command"
+    ).classList.remove("show");
+
+}
+
+function commandKey(e){
+
+    if(e.key==="Escape"){
+
+        closeCommand();
+
+    }
+
+}
+
+function filterCommands(){
+
+    const query=
+        document.getElementById(
+            "commandInput"
+        ).value.toLowerCase();
+
+    document.querySelectorAll(
+        "#commandList button"
+    ).forEach(btn=>{
+
+        btn.style.display=
+            btn.textContent
+                .toLowerCase()
+                .includes(query)
+                ? "block"
+                : "none";
+
+    });
+
+}
+
+function commandAction(action){
+
+    closeCommand();
+
+    if(action==="theme"){
+
+        toggleTheme();
+
+    }else{
+
+        scrollToId(action);
+
+    }
+
+}
+
+
+/* =========================================
+   KEYBOARD COMMAND
+========================================= */
+
+document.addEventListener(
+    "keydown",
+    e=>{
+
+        if(
+            (e.ctrlKey||e.metaKey) &&
+            e.key.toLowerCase()==="k"
+        ){
+
+            e.preventDefault();
+
+            openCommand();
+
+        }
+
+        if(e.key==="Escape"){
+
+            closeCommand();
+
+        }
+
+    }
+);
+
+
+/* =========================================
+   MODAL
+========================================= */
+
+function openModal(title,text){
+
+    document.getElementById(
+        "modalTitle"
+    ).textContent=title;
+
+    document.getElementById(
+        "modalText"
+    ).textContent=text;
+
+    document.getElementById(
+        "modal"
+    ).classList.add("show");
+
+}
+
+function closeModal(){
+
+    document.getElementById(
+        "modal"
+    ).classList.remove("show");
+
+}
+
+
+/* =========================================
+   CHAOS MODE
+========================================= */
+
+function randomChaos(){
+
+    interaction();
+
+    for(let i=0;i<35;i++){
+
+        const el=
+            document.createElement("div");
+
+        el.textContent=
+            ["✦","◆","●","✧","+"]
+            [Math.floor(Math.random()*5)];
+
+        el.style.position="fixed";
+        el.style.left="50%";
+        el.style.top="50%";
+        el.style.zIndex="9998";
+        el.style.pointerEvents="none";
+        el.style.color=
+            i%2
+            ? "var(--accent)"
+            : "var(--accent2)";
+        el.style.fontSize=
+            12+Math.random()*30+"px";
+
+        document.body.appendChild(el);
+
+        const angle=
+            Math.random()*Math.PI*2;
+
+        const distance=
+            100+Math.random()*500;
+
+        requestAnimationFrame(()=>{
+
+            el.style.transition=
+                "1s cubic-bezier(.2,.8,.2,1)";
+
+            el.style.transform=
+                `translate(
+                    ${Math.cos(angle)*distance}px,
+                    ${Math.sin(angle)*distance}px
+                ) rotate(${Math.random()*720}deg)`;
+
+            el.style.opacity="0";
+
+        });
+
+        setTimeout(
+            ()=>el.remove(),
+            1100
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   MINI GAME
+========================================= */
+
+const gc=
+    document.getElementById(
+        "gameCanvas"
+    );
+
+const gctx=
+    gc.getContext("2d");
+
+let score=0;
+let gameSeconds=20;
+let gameRunning=false;
+let orb={
+    x:100,
+    y:100,
+    r:14
+};
+
+function resizeGame(){
+
+    const rect=
+        gc.getBoundingClientRect();
+
+    gc.width=
+        Math.max(
+            300,
+            Math.floor(rect.width*devicePixelRatio)
+        );
+
+    gc.height=
+        Math.max(
+            150,
+            Math.floor(rect.height*devicePixelRatio)
+        );
+
+    gctx.setTransform(
+        devicePixelRatio,
+        0,0,
+        devicePixelRatio,
+        0,0
+    );
+
+}
+
+window.addEventListener(
+    "resize",
+    resizeGame
+);
+
+resizeGame();
+
+function placeOrb(){
+
+    const rect=
+        gc.getBoundingClientRect();
+
+    orb.x=
+        30+
+        Math.random()*
+        (rect.width-60);
+
+    orb.y=
+        30+
+        Math.random()*
+        (rect.height-60);
+
+}
+
+function drawGame(){
+
+    const rect=
+        gc.getBoundingClientRect();
+
+    gctx.clearRect(
+        0,
+        0,
+        rect.width,
+        rect.height
+    );
+
+    gctx.fillStyle=
+        getComputedStyle(
+            document.documentElement
+        ).getPropertyValue("--bg");
+
+    gctx.fillRect(
+        0,0,
+        rect.width,
+        rect.height
+    );
+
+    /* grid */
+
+    gctx.strokeStyle=
+        "rgba(124,92,255,.08)";
+
+    for(
+        let x=0;
+        x<rect.width;
+        x+=30
+    ){
+
+        gctx.beginPath();
+        gctx.moveTo(x,0);
+        gctx.lineTo(x,rect.height);
+        gctx.stroke();
+
+    }
+
+    for(
+        let y=0;
+        y<rect.height;
+        y+=30
+    ){
+
+        gctx.beginPath();
+        gctx.moveTo(0,y);
+        gctx.lineTo(rect.width,y);
+        gctx.stroke();
+
+    }
+
+    /* orb */
+
+    gctx.shadowBlur=25;
+    gctx.shadowColor="#00e5ff";
+    gctx.fillStyle="#00e5ff";
+
+    gctx.beginPath();
+
+    gctx.arc(
+        orb.x,
+        orb.y,
+        orb.r,
+        0,
+        Math.PI*2
+    );
+
+    gctx.fill();
+
+    gctx.shadowBlur=0;
+
+    requestAnimationFrame(drawGame);
+
+}
+
+drawGame();
+
+
+gc.addEventListener(
+    "pointermove",
+    catchOrb
+);
+
+gc.addEventListener(
+    "pointerdown",
+    catchOrb
+);
+
+function catchOrb(e){
+
+    if(!gameRunning)return;
+
+    const rect=
+        gc.getBoundingClientRect();
+
+    const x=
+        e.clientX-rect.left;
+
+    const y=
+        e.clientY-rect.top;
+
+    const d=
+        Math.hypot(
+            x-orb.x,
+            y-orb.y
+        );
+
+    if(d<orb.r+20){
+
+        score++;
+
+        document.getElementById(
+            "score"
+        ).textContent=score;
+
+        placeOrb();
+
+        interaction();
+
+        if(score>=10){
+
+            gameRunning=false;
+
+            openModal(
+                "YOU WIN",
+                "You caught all 10 orbs. ⚡"
+            );
+
+        }
+
+    }
+
+}
+
+function startMiniGame(){
+
+    score=0;
+    gameSeconds=20;
+    gameRunning=true;
+
+    document.getElementById(
+        "score"
+    ).textContent=score;
+
+    document.getElementById(
+        "gameTime"
+    ).textContent=gameSeconds;
+
+    placeOrb();
+
+    const timer=setInterval(()=>{
+
+        if(!gameRunning){
+
+            clearInterval(timer);
+            return;
+
+        }
+
+        gameSeconds--;
+
+        document.getElementById(
+            "gameTime"
+        ).textContent=gameSeconds;
+
+        if(gameSeconds<=0){
+
+            gameRunning=false;
+
+            openModal(
+                "TIME'S UP",
+                "You scored "+score+" points."
+            );
+
+            clearInterval(timer);
+
+        }
+
+    },1000);
+
+}
+
+
+/* =========================================
+   MODAL CLICK OUTSIDE
+========================================= */
+
+document.getElementById("modal")
+.addEventListener(
+    "click",
+    e=>{
+
+        if(e.target===e.currentTarget){
+
+            closeModal();
+
+        }
+
+    }
+);
+
+document.getElementById("command")
+.addEventListener(
+    "click",
+    e=>{
+
+        if(e.target===e.currentTarget){
+
+            closeCommand();
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
